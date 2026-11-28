@@ -16,3 +16,6 @@ Copy actual intrinsics into a local measured layout configuration, not the synth
 
 ## Generate boards
 `spatial-print-markers --output-dir boards` creates table.svg (IDs 0–3, 40 mm), head.svg (IDs 10–11, 25 mm), charuco.svg (7x5, 30 mm squares, 22 mm markers, 4x4_50), and layout.nominal.json. Print at actual size without fit-to-page; verify both axes and marker side lengths. Keep the head markers rigidly attached together, away from the active probe region. The generated table/head layout origins are their first marker's top-left corners, x right and y down on the sheet, z by right-hand rule. Measure the real board geometry and T_head_probe; do not use the nominal JSON as a live calibration. The calibration board is used separately. Do not use conductive mounting material near the EMI measurement.
+
+## Concurrent pose log
+`spatial_capture` optionally accepts a caller-supplied 32-character lowercase hexadecimal `session_id`. JSONL is flushed per accepted frame, allowing local concurrent readers. Existing duration and camera permission gates remain. Mock pose trajectory now varies radius and angle. Live host read timestamps still require independent exposure latency validation; this is not a hardware-synchronized pose stream.

@@ -14,6 +14,7 @@ test = ["pytest>=8,<10"]
 [project.scripts]
 spatial-tracking-mcp = "spatial_tracking_mcp.server:main"
 spatial-charuco-calibrate = "spatial_tracking_mcp.calibrate:main"
+spatial-print-markers = "spatial_tracking_mcp.markers:main"
 
 [tool.setuptools.packages.find]
 include = ["spatial_tracking_mcp*"]

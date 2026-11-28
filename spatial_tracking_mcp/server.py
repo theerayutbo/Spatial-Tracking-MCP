@@ -23,10 +23,12 @@ def spatial_status() -> dict:
             "accuracy_validated":False}
 
 @mcp.tool()
-def spatial_capture(duration_s:float=2.0, fps_limit:int=20, acknowledge_camera:bool=False) -> dict:
+def spatial_capture(duration_s:float=2.0, fps_limit:int=20, acknowledge_camera:bool=False, session_id:str|None=None) -> dict:
     """Record a bounded local pose session; only pose metadata, never video."""
     if not np.isfinite(duration_s) or not .1<=duration_s<=30 or not 1<=fps_limit<=30:
         raise ValueError("duration .1–30 s; fps limit 1–30")
+    if session_id is not None and (len(session_id)!=32 or any(c not in "0123456789abcdef" for c in session_id)):
+        raise ValueError("session_id must be 32 lowercase hex characters")
     if _MODE not in {"mock","live"}:
         raise ValueError("unknown mode")
     if not _LOCK.acquire(blocking=False):
@@ -48,7 +50,7 @@ def spatial_capture(duration_s:float=2.0, fps_limit:int=20, acknowledge_camera:b
             if not cap.isOpened():
                 raise RuntimeError("cannot open camera")
         _ROOT.mkdir(parents=True,exist_ok=True)
-        session=uuid.uuid4().hex
+        session=session_id or uuid.uuid4().hex
         path=_ROOT/(session+".jsonl")
         accepted=rejected=0
         first=last=None
@@ -59,7 +61,9 @@ def spatial_capture(duration_s:float=2.0, fps_limit:int=20, acknowledge_camera:b
                 if cap is None:
                     t=np.eye(4)
                     elapsed=time.monotonic()-start
-                    t[:3,3]=[.03*np.cos(elapsed),.03*np.sin(elapsed),.02]
+                    radius=.015+.0015*elapsed
+                    angle=elapsed*1.7
+                    t[:3,3]=[radius*np.cos(angle),radius*np.sin(angle),.035]
                     err,ids=0.,[]
                     b=time.monotonic_ns()
                 else:
@@ -81,6 +85,7 @@ def spatial_capture(duration_s:float=2.0, fps_limit:int=20, acknowledge_camera:b
                            backend=tracker.backend if tracker else "mock",reprojection_px=err,marker_ids=ids)
                 row["session_id"]=session
                 out.write(json.dumps(row,allow_nan=False)+"\n")
+                out.flush()
                 first=ts if first is None else first
                 last=ts
                 accepted+=1

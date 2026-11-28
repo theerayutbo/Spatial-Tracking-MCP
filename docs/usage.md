@@ -1,0 +1,15 @@
+# Local setup
+Python 3.11+:
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[test]'
+python -m pytest -q
+claude mcp add --scope project --transport stdio -e SPATIAL_MODE=mock spatial -- /absolute/path/to/.venv/bin/spatial-tracking-mcp
+```
+Call spatial_status and spatial_capture with duration_s=2. Default mock creates local synthetic pose JSONL, never opens camera.
+For live capture: grant macOS camera access to the local process as needed; prepare a measured layout and calibrated intrinsics. Use a 7x5 ChArUco board with dictionary DICT_4X4_50 (OpenCV modern pattern, match your printed board) and measured square/marker dimensions. Collect diverse views:
+```sh
+spatial-charuco-calibrate --images 'calibration/*.png' --output intrinsics.json --calibration-id bench-001 --square-m 0.03 --marker-m 0.022
+```
+Copy actual intrinsics into a local measured layout configuration, not the synthetic example unchanged. Set SPATIAL_MODE=live, SPATIAL_ALLOW_CAMERA=true, SPATIAL_CONFIG=/absolute/path/layout.local.json, SPATIAL_CLOCK_ID to a unique experiment clock-domain identifier shared with local acquisition, and optionally SPATIAL_CAMERA_INDEX=0 and SPATIAL_OUTPUT_DIR. Call spatial_capture with acknowledge_camera=true. The function returns a local path; use a shared filesystem or explicit export to move logs. Camera I/O may block in the platform driver; the requested recording duration is not a hard process timeout. No streaming or concurrent server-owned sessions yet. Accuracy is not validated.

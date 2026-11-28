@@ -21,3 +21,11 @@ The MCP uses stdio. Register it in Claude Code as documented; the mock mode need
 
 ## Printable marker boards
 Run `spatial-print-markers --output-dir boards` to generate metric A4 SVG sheets for table, probe head and ChArUco calibration, plus nominal geometry JSON. Print at 100%, measure scale and actual marker corners, and record the rigid head-to-probe offset independently. Generated nominal geometry is not a calibration.
+
+### Ready-to-print downloads (default DICT_4X4_50)
+- [Table board, 4 × 40 mm markers](boards/table.svg)
+- [Probe head board, 2 × 25 mm markers](boards/head.svg)
+- [ChArUco camera calibration board, 7 × 5 squares, 30 mm square / 22 mm marker](boards/charuco.svg)
+- [Nominal layout JSON](boards/layout.nominal.json)
+
+Print at actual size (100%) on A4, without fit-to-page. The ChArUco sheet is landscape; the table and probe sheets are portrait. Measure the 100 mm scale bar and individual marker/square dimensions. Preserve rigid relative positions on each board, and remove the calibration board from the tracking scene because its dictionary IDs overlap. Nominal layout has no measured head-to-probe transform or camera calibration; do not use it unchanged in live mode. Rendered local PDF equivalents were checked with OpenCV for all expected marker IDs and 24 ChArUco corners; this is not physical print or camera validation.

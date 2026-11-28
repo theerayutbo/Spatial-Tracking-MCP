@@ -18,3 +18,6 @@ spatial-tracking-mcp
 ```
 
 The MCP uses stdio. Register it in Claude Code as documented; the mock mode needs no camera. The camera-read timestamp is not the hardware exposure timestamp. Validate pose, latency, marker layout and clock alignment before scientific use. No images are stored by the capture service.
+
+## Printable marker boards
+Run `spatial-print-markers --output-dir boards` to generate metric A4 SVG sheets for table, probe head and ChArUco calibration, plus nominal geometry JSON. Print at 100%, measure scale and actual marker corners, and record the rigid head-to-probe offset independently. Generated nominal geometry is not a calibration.
